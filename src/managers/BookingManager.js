@@ -1,4 +1,3 @@
-
 import { readFile, writeFile } from "node:fs/promises";
 import ServiceManager from "./ServiceManager.js";
 
@@ -18,6 +17,7 @@ export default class BookingManager {
     try {
       const data = await readFile(this.databasePath, "utf-8");
       const bookings = JSON.parse(data);
+
       return bookings;
     } catch (error) {
       throw new Error(`No se pudieron obtener las reservas: ${error.message}`);
@@ -28,9 +28,7 @@ export default class BookingManager {
   async getBookingById(idBooking) {
     const data = await this.getBookings();
 
-    const booking = data.find(
-      (booking) => booking.id === Number(idBooking)
-    );
+    const booking = data.find((booking) => booking.id === Number(idBooking));
 
     return booking ?? null;
   }
@@ -40,9 +38,7 @@ export default class BookingManager {
     const data = await this.getBookings();
 
     const newId =
-      data.length > 0
-        ? Math.max(...data.map((booking) => booking.id)) + 1
-        : 1;
+      data.length > 0 ? Math.max(...data.map((booking) => booking.id)) + 1 : 1;
 
     const newBooking = {
       id: newId,
@@ -65,54 +61,52 @@ export default class BookingManager {
   }
 
   // Agrega un servicio a una reserva existente.
-  
-// Agrega un servicio a una reserva existente.
-async addServiceToBooking(idBooking, idService) {
-  const bookings = await this.getBookings();
+  async addServiceToBooking(idBooking, idService) {
+    const bookings = await this.getBookings();
 
-  const booking = bookings.find(
-    (booking) => booking.id === Number(idBooking)
-  );
+    const booking = bookings.find(
+      (booking) => booking.id === Number(idBooking),
+    );
 
-  if (!booking) {
+    if (!booking) {
+      return {
+        payload: null,
+        status: "NotOk",
+        message: "Reserva no encontrada",
+      };
+    }
+
+    // Verificar que el servicio exista.
+    const service = await this.servicesManager.getServiceById(idService);
+
+    if (!service) {
+      return {
+        payload: null,
+        status: "NotOk",
+        message: "Servicio no encontrado",
+      };
+    }
+
+    // Si el servicio ya está agregado, incrementar su cantidad.
+    const existingService = booking.services.find(
+      (item) => item.service === Number(idService),
+    );
+
+    if (existingService) {
+      existingService.quantity += 1;
+    } else {
+      booking.services.push({
+        service: Number(idService),
+        quantity: 1,
+      });
+    }
+
+    await this.#save(bookings);
+
     return {
-      payload: null,
-      status: "NotOk",
-      message: "Reserva no encontrada",
+      payload: booking,
+      status: "Ok",
+      message: "Servicio agregado a la reserva correctamente",
     };
   }
-
-  // Verificar que el servicio exista.
-  const service = await this.servicesManager.getServiceById(idService);
-
-  if (!service) {
-    return {
-      payload: null,
-      status: "NotOk",
-      message: "Servicio no encontrado",
-    };
-  }
-
-  // Si el servicio ya está agregado, incrementar su cantidad.
-  const existingService = booking.services.find(
-    (item) => item.service === Number(idService)
-  );
-
-  if (existingService) {
-    existingService.quantity += 1;
-  } else {
-    booking.services.push({
-      service: Number(idService),
-      quantity: 1,
-    });
-  }
-
-  await this.#save(bookings);
-
-  return {
-    payload: booking,
-    status: "Ok",
-    message: "Servicio agregado a la reserva correctamente",
-  };
-}
 }

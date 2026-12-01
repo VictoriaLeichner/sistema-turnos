@@ -1,14 +1,9 @@
-
-import { Router } from "express";
 import ServiceManager from "../managers/ServiceManager.js";
-import { validateService } from "../middlewares/validateService.middleware.js";
-
-const router = Router();
 
 const serviceManager = new ServiceManager("./src/data/services.json");
 
 // Obtener todos los servicios, con posibilidad de aplicar filtros.
-router.get("/", async (req, res) => {
+export const getServices = async (req, res) => {
   try {
     const filters = req.query;
 
@@ -24,10 +19,10 @@ router.get("/", async (req, res) => {
       error: error.message,
     });
   }
-});
+};
 
 // Obtener un servicio por su ID.
-router.get("/:sid", async (req, res) => {
+export const getServiceById = async (req, res) => {
   try {
     const idService = req.params.sid;
 
@@ -50,10 +45,10 @@ router.get("/:sid", async (req, res) => {
       error: error.message,
     });
   }
-});
+};
 
 // Crear un nuevo servicio.
-router.post("/", validateService, async (req, res) => {
+export const createService = async (req, res) => {
   try {
     const serviceData = req.body;
 
@@ -68,17 +63,17 @@ router.post("/", validateService, async (req, res) => {
       message: error.message,
     });
   }
-});
+};
 
 // Actualizar un servicio existente.
-router.put("/:sid", validateService, async (req, res) => {
+export const updateService = async (req, res) => {
   try {
     const idService = req.params.sid;
     const updatedServiceData = req.body;
 
     const result = await serviceManager.updateService(
       idService,
-      updatedServiceData
+      updatedServiceData,
     );
 
     if (result.status === "NotOk") {
@@ -97,10 +92,10 @@ router.put("/:sid", validateService, async (req, res) => {
       message: error.message,
     });
   }
-});
+};
 
 // Eliminar un servicio por su ID.
-router.delete("/:sid", async (req, res) => {
+export const deleteService = async (req, res) => {
   try {
     const idService = req.params.sid;
 
@@ -123,6 +118,4 @@ router.delete("/:sid", async (req, res) => {
       error: error.message,
     });
   }
-});
-
-export default router;
+};

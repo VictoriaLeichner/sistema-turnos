@@ -1,24 +1,19 @@
-
-import { Router } from "express";
 import BookingManager from "../managers/BookingManager.js";
-import { validateBooking } from "../middlewares/validateBooking.middleware.js";
-
-const router = Router();
 
 const bookingManager = new BookingManager(
   "./src/data/bookings.json",
   "./src/data/services.json",
 );
 
-// Crear una reserva.
-router.post("/", validateBooking, async (req, res) => {
+// Obtener todas las reservas.
+export const getBookings = async (req, res) => {
   try {
-    const result = await bookingManager.createBooking(req.body);
+    const bookings = await bookingManager.getBookings();
 
-    res.status(201).json({
+    res.status(200).json({
       status: "Ok",
-      message: "Reserva creada correctamente",
-      payload: result.payload,
+      message: "Reservas obtenidas correctamente",
+      payload: bookings,
     });
   } catch (error) {
     res.status(500).json({
@@ -26,10 +21,10 @@ router.post("/", validateBooking, async (req, res) => {
       message: error.message,
     });
   }
-});
+};
 
 // Obtener una reserva por su ID.
-router.get("/:bid", async (req, res) => {
+export const getBookingById = async (req, res) => {
   try {
     const booking = await bookingManager.getBookingById(req.params.bid);
 
@@ -52,13 +47,31 @@ router.get("/:bid", async (req, res) => {
       message: error.message,
     });
   }
-});
+};
+
+// Crear una reserva.
+export const createBooking = async (req, res) => {
+  try {
+    const result = await bookingManager.createBooking(req.body);
+
+    res.status(201).json({
+      status: "Ok",
+      message: "Reserva creada correctamente",
+      payload: result.payload,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "NotOk",
+      message: error.message,
+    });
+  }
+};
 
 // Agregar un servicio a una reserva.
-router.post("/:bid/services/:sid", async (req, res) => {
-  const { bid, sid } = req.params;
-
+export const addServiceToBooking = async (req, res) => {
   try {
+    const { bid, sid } = req.params;
+
     const result = await bookingManager.addServiceToBooking(bid, sid);
 
     if (result.status === "NotOk") {
@@ -72,6 +85,4 @@ router.post("/:bid/services/:sid", async (req, res) => {
       message: error.message,
     });
   }
-});
-
-export default router;
+};

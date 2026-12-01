@@ -2,7 +2,7 @@
 
 API REST desarrollada con Node.js y Express para gestionar los servicios y las reservas de un centro de belleza, spa y peluquería.
 
-El proyecto permite consultar, crear, actualizar y eliminar servicios, así como crear reservas y agregarles servicios. La información se almacena en archivos JSON mediante FileSystem, por lo que los datos se conservan al reiniciar el servidor.
+El proyecto permite consultar, crear, actualizar y eliminar servicios, así como crear reservas, consultarlas y agregarles servicios. La información se almacena en archivos JSON mediante FileSystem, por lo que los datos se conservan al reiniciar el servidor.
 
 ## Instalación y ejecución
 
@@ -38,6 +38,16 @@ node src/app.js
 ```
 
 El servidor estará disponible en `http://localhost:8080`.
+
+## Organización del proyecto
+
+El proyecto está organizado en tres capas principales para separar las responsabilidades:
+
+- **Routes:** definen los endpoints mediante Express Router y conectan cada ruta con su controller.
+- **Controllers:** reciben las solicitudes, obtienen los datos de `req.params`, `req.query` y `req.body`, llaman al manager correspondiente y devuelven las respuestas HTTP.
+- **Managers:** centralizan la lógica de datos y gestionan la lectura y escritura de los archivos JSON, sin utilizar objetos `req` ni `res`.
+
+Además, se utilizan middlewares para validar los datos recibidos y detectar las solicitudes realizadas.
 
 ## Persistencia de datos
 
@@ -163,8 +173,9 @@ Ruta base: `/api/bookings`
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| POST | `/api/bookings` | Crear una reserva. |
+| GET | `/api/bookings` | Obtener todas las reservas. |
 | GET | `/api/bookings/:bid` | Obtener una reserva por ID. |
+| POST | `/api/bookings` | Crear una reserva. |
 | POST | `/api/bookings/:bid/services/:sid` | Agregar un servicio a una reserva. |
 
 ### Ejemplo de creación (POST)
@@ -206,15 +217,31 @@ Ejemplo:
 }
 ```
 
+El sistema verifica que la reserva y el servicio existan antes de realizar la operación.
+
 Si se agrega nuevamente un servicio que ya está asociado a la reserva, se incrementa su cantidad en lugar de crear otro elemento.
 
-## Códigos de respuesta HTTP
+## Controllers
 
-- `200`: operación exitosa.
-- `201`: recurso creado correctamente.
-- `400`: faltan campos obligatorios o no se proporcionaron campos para actualizar.
-- `404`: servicio o reserva no encontrados.
-- `500`: error interno del servidor.
+Los controllers reciben las solicitudes HTTP, obtienen los parámetros y datos necesarios, interactúan con los managers y devuelven las respuestas correspondientes.
+
+### Services Controller
+
+Contiene las siguientes funciones:
+
+- `getServices(req, res)`: obtiene los servicios y aplica los filtros recibidos.
+- `getServiceById(req, res)`: busca un servicio por su identificador.
+- `createService(req, res)`: crea un nuevo servicio.
+- `updateService(req, res)`: actualiza los datos de un servicio existente.
+- `deleteService(req, res)`: elimina un servicio.
+
+### Bookings Controller
+
+Contiene las siguientes funciones:
+
+- `createBooking(req, res)`: crea una nueva reserva.
+- `getBookingById(req, res)`: busca una reserva por su identificador.
+- `addServiceToBooking(req, res)`: agrega un servicio existente a una reserva.
 
 ## Managers
 
@@ -236,9 +263,26 @@ Centraliza la lógica de gestión y persistencia de las reservas en `bookings.js
 
 Sus métodos son:
 
+- `getBookings()`: obtiene todas las reservas.
 - `createBooking(bookingData)`: crea una reserva y genera su ID automáticamente.
 - `getBookingById(id)`: busca una reserva por su identificador.
-- `addServiceToBooking(idBooking, idService)`: agrega un servicio existente a una reserva e incrementa su cantidad si ya estaba asociado.
+- `addServiceToBooking(idBooking, idService)`: verifica la existencia de la reserva y del servicio, agrega el servicio e incrementa su cantidad si ya estaba asociado.
+
+## Middlewares
+
+El proyecto utiliza middlewares para realizar tareas previas a la ejecución de los controllers:
+
+- `validateService`: verifica los campos obligatorios al crear un servicio y que se envíen campos para actualizarlo.
+- `validateBooking`: verifica la presencia de los campos obligatorios al crear una reserva.
+- `routingDetector`: registra el método HTTP y la URL de cada solicitud recibida.
+
+## Códigos de respuesta HTTP
+
+- `200`: operación exitosa.
+- `201`: recurso creado correctamente.
+- `400`: faltan campos obligatorios o no se proporcionaron campos para actualizar.
+- `404`: servicio o reserva no encontrados.
+- `500`: error interno del servidor.
 
 ## Tecnologías
 

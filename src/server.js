@@ -1,4 +1,3 @@
-
 import express from "express";
 import RoutingDetector from "./middlewares/routingDetector.middleware.js";
 import serviceRouter from "./routes/services.router.js";
