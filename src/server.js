@@ -1,7 +1,7 @@
 import express from "express";
 import RoutingDetector from "./middlewares/routingDetector.middleware.js";
-import serviceRouter from "./routes/services.router.js";
-import bookingRouter from "./routes/bookings.router.js";
+import serviceRouter from "./routes/services.routes.js";
+import bookingRouter from "./routes/bookings.routes.js";
 
 const app = express();
 

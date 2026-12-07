@@ -6,7 +6,7 @@ import {
   getBookingById,
   createBooking,
   addServiceToBooking,
-} from "../controllers/bookings.controller.js";
+} from "../controllers/booking.controller.js";
 
 const router = Router();
 
